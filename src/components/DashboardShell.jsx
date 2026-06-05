@@ -32,15 +32,15 @@ function DashboardShell() {
 function Header() {
   return (
     <header className="border-b border-white/10 bg-ink-950/95">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
-        <a href="#top" className="flex items-center gap-3" aria-label="Garagem do Degrade">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 lg:px-10">
+        <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="Garagem do Degrade">
           <img
             src={logoUrl}
             alt="Logo Garagem do Degrade"
-            className="h-11 w-11 rounded-lg border border-gold-500/25 object-cover"
+            className="h-10 w-10 shrink-0 rounded-lg border border-gold-500/25 object-cover sm:h-11 sm:w-11"
           />
-          <div>
-            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-gold-300">
+          <div className="min-w-0">
+            <p className="truncate font-display text-xs font-bold uppercase tracking-[0.12em] text-gold-300 sm:text-sm sm:tracking-[0.16em]">
               Garagem do Degrade
             </p>
             <p className="text-xs text-muted">Prévia Gestão Pro</p>
@@ -48,7 +48,7 @@ function Header() {
         </a>
         <a
           href="#agenda"
-          className="rounded-full border border-gold-500/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-gold-300 transition hover:bg-gold-500/10"
+          className="rounded-full border border-gold-500/30 px-3 py-2 text-xs font-bold uppercase tracking-[0.1em] text-gold-300 transition hover:bg-gold-500/10 sm:px-4 sm:tracking-[0.14em]"
         >
           Ver agenda
         </a>
@@ -87,11 +87,11 @@ function Sidebar() {
 
 function HeroPanel() {
   return (
-    <section id="top" className="rounded-lg border border-gold-500/20 bg-premium-radial p-5 shadow-premium sm:p-7 lg:p-9">
+    <section id="top" className="rounded-lg border border-gold-500/20 bg-premium-radial p-4 shadow-premium sm:p-7 lg:p-9">
       <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-end">
         <div>
           <p className="section-kicker">Prévia para cliente</p>
-          <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
+          <h2 className="mt-4 font-display text-[2rem] font-semibold leading-tight sm:text-4xl lg:text-5xl">
             Uma nova versão do sistema da barbearia, com painel próprio e operação organizada
           </h2>
           <p className="mt-5 max-w-3xl text-base leading-8 text-muted">
@@ -128,7 +128,7 @@ function MetricsGrid() {
 
 function AgendaPanel() {
   return (
-    <section id="agenda" className="surface-card scroll-mt-8 p-5 sm:p-6">
+    <section id="agenda" className="surface-card scroll-mt-8 p-4 sm:p-6">
       <div className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="section-kicker">Agenda</p>
@@ -139,7 +139,27 @@ function AgendaPanel() {
         </button>
       </div>
 
-      <div className="mt-5 overflow-x-auto">
+      <div className="mt-5 grid gap-3 md:hidden">
+        {appointments.map((item) => (
+          <article key={`${item.time}-${item.client}`} className="rounded-lg border border-white/10 bg-black/20 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-display text-2xl font-bold text-gold-300">{item.time}</p>
+                <h3 className="mt-2 font-semibold text-ivory">{item.client}</h3>
+                <p className="text-xs text-muted">{item.phone}</p>
+              </div>
+              <StatusPill status={item.status} />
+            </div>
+            <div className="mt-4 grid gap-3 border-t border-white/10 pt-4 text-sm">
+              <MobileDetail label="Serviço" value={item.service} />
+              <MobileDetail label="Barbeiro" value={item.barber} />
+              <MobileDetail label="Pagamento" value={item.payment} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-5 hidden overflow-x-auto md:block">
         <table className="w-full min-w-[760px] border-separate border-spacing-y-3 text-left">
           <thead className="text-xs uppercase tracking-[0.14em] text-muted">
             <tr>
@@ -220,7 +240,7 @@ function ServicesPanel() {
         {services.map((service) => (
           <div
             key={service.name}
-            className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/20 p-4"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/20 p-4"
           >
             <div>
               <p className="font-semibold">{service.name}</p>
@@ -242,7 +262,7 @@ function ClientsPanel() {
       <div className="mt-5 space-y-3">
         {clients.map((client) => (
           <article key={client.name} className="rounded-lg border border-white/10 bg-black/20 p-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-semibold">{client.name}</h3>
                 <p className="mt-1 text-sm text-muted">
@@ -284,6 +304,15 @@ function CompactMetric({ label, value, highlight = false }) {
     <div className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/20 p-3">
       <p className="text-sm text-muted">{label}</p>
       <p className={`text-right text-sm font-bold ${highlight ? "text-emerald-300" : "text-ivory"}`}>{value}</p>
+    </div>
+  );
+}
+
+function MobileDetail({ label, value }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <p className="text-muted">{label}</p>
+      <p className="max-w-[58%] text-right font-semibold text-ivory/90">{value}</p>
     </div>
   );
 }
